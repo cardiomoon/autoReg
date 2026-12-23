@@ -143,11 +143,7 @@ autoReg_sub=function(fit,threshold=0.2,uni=FALSE,multi=TRUE,final=FALSE,imputed=
      }
      if(multi){
           formula2=paste0(yvar,"~",paste0(result$sigVars,collapse="+"))
-          if(mode==1){
-               fit2=lm(as.formula(formula2),data=data1)
-          } else if(mode==2){
-               fit2=glm(as.formula(formula2),data=data1,family=family)
-          }
+          fit2=refitModel(fit,formula2,data=data1)
           if(keepstats){
               df2=fit2stats(fit2)
               df2$mode="multivariate"
@@ -188,11 +184,7 @@ autoReg_sub=function(fit,threshold=0.2,uni=FALSE,multi=TRUE,final=FALSE,imputed=
      }
      if(final & (length(result$finalVars)>0)) {
           formula3=paste0(yvar,"~",paste0(result$finalVars,collapse="+"))
-          if(mode==1){
-               fit3=lm(as.formula(formula3),data=data1)
-          } else if(mode==2){
-               fit3=glm(as.formula(formula3),data=data1,family=family)
-          }
+          fit3=refitModel(fit,formula3,data=data1)
           if(keepstats){
               df3=fit2stats(fit3)
               df3$mode="final"

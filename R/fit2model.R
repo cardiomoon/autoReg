@@ -1,3 +1,18 @@
+extractFitData=function(fit){
+     if("glm" %in% class(fit) && is.data.frame(fit$data)){
+          return(fit$data)
+     }
+     if(!is.null(fit$call$data)){
+          env=attr(fit$terms,".Environment")
+          if(is.null(env)) env=parent.frame()
+          data=tryCatch(eval(fit$call$data,envir=env),error=function(e) NULL)
+          if(!is.null(data)) return(data)
+          dataname=paste(deparse(fit$call$data),collapse="")
+          return(eval(parse(text=dataname),envir=parent.frame()))
+     }
+     fit$model
+}
+
 #' Restore fit model data containing AsIs expressions
 #' @param fit An object of class "lm", "glm" or "coxph"
 #' @examples
@@ -11,8 +26,7 @@
 fit2model=function(fit){
 
      if("coxph" %in% class(fit)){
-          dataname = as.character(fit$call)[3]
-          data=eval(parse(text=dataname))
+          data=extractFitData(fit)
           f = fit$formula
           y = as.character(f)[2]
           temp1=str_remove_all(y,"Surv\\(|\\)| ")
@@ -53,10 +67,9 @@ fit2model=function(fit){
 
           y = as.character(fit$formula)[2]
           y
+          data=extractFitData(fit)
 
           if(str_detect(y,"==")) {
-               dataname = as.character(fit$call)[length(as.character(fit$call))]
-               data=eval(parse(text=dataname))
                f = fit$formula
                y = as.character(f)[2]
                y
@@ -79,17 +92,23 @@ fit2model=function(fit){
                }
                myformula=paste0(y,"~",paste0(xvars,collapse="+"))
                myformula
-               fit0=lm(myformula,data=data)
+               if(!is.null(fit$call$weights)){
+                    env=attr(fit$terms,".Environment")
+                    if(is.null(env)) env=parent.frame()
+                    fit0_cl=call("lm",formula=as.formula(myformula,env=env),data=quote(data),weights=fit$call$weights)
+                    if(!is.null(fit$call$subset)) fit0_cl$subset=fit$call$subset
+                    fit0_env=list2env(list(data=data),parent=env)
+                    fit0=eval(fit0_cl,envir=fit0_env)
+               } else{
+                    fit0=lm(myformula,data=data)
+               }
                modelData=fit0$model
           } else{
-               #modelData=fit$model
-               dataname = as.character(fit$call)[length(as.character(fit$call))]
-               modelData=eval(parse(text=dataname))
+               modelData=data
           }
           data=modelData
      } else{
-          dataname = as.character(fit$call)[3]
-          modelData=eval(parse(text=dataname))
+          modelData=extractFitData(fit)
 
      }
      modelData %>%

@@ -22,11 +22,6 @@ getSigVars=function(fit,threshold=0.2,final=TRUE){
      # threshold=0.2;final=TRUE
      xvars = attr(fit$terms, "term.labels")
      yvar = as.character(attr(fit$terms, "variables"))[2]
-     mode=1
-     if("glm" %in% attr(fit,"class")) {
-          mode=2
-          family = fit$family$family
-     }
 
      fitlist=fit2list(fit)
 
@@ -44,11 +39,7 @@ getSigVars=function(fit,threshold=0.2,final=TRUE){
           myformula=paste0(yvar,"~",paste0(sigVars,collapse="+"))
           myformula
           data=fit$model
-          if(mode==1){
-               fit=lm(as.formula(myformula),data=data)
-          } else if(mode==2){
-               fit=glm(as.formula(myformula),family=family,data=data)
-          }
+          fit=refitModel(fit,myformula,data=data,use_model_frame=TRUE)
           final=step(fit,trace=0)
           finalVars=attr(final$terms, "term.labels")
      }
