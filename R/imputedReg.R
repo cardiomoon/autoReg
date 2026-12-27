@@ -87,12 +87,12 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
           tempdf<-mice(mydata,m=m,seed=seed,printFlag=FALSE) %>%
                with(survreg(as.formula(formstring))) %>%
                pool() %>%
-               summary(conf.int=TRUE)
+               summary(conf.int=TRUE) %>% unifyConfNames()
           if(mode==1){
                tempdf %>% mutate(
                     ETR=exp(.data$estimate),
-                    lower=exp(.data$`2.5 %`),
-                    upper=exp(.data$`97.5 %`),
+                    lower=exp(.data$conf.low),
+                    upper=exp(.data$conf.high),
                     stats=paste0(sprintf(fmt,.data$ETR)," (",
                                  sprintf(fmt,.data$lower),"-",
                                  sprintf(fmt,.data$upper),", ",
@@ -102,8 +102,8 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
                if(fit$dist=="weibull"){
                     tempdf %>% mutate(
                          HR=exp(-.data$estimate/fit$scale[1]),
-                         lower=exp(-.data$`2.5 %`/fit$scale[1]),
-                         upper=exp(-.data$`97.5 %`/fit$scale[1]),
+                         lower=exp(-.data$conf.low/fit$scale[1]),
+                         upper=exp(-.data$conf.high/fit$scale[1]),
                          stats=paste0(sprintf(fmt,.data$HR)," (",
                                       sprintf(fmt,.data$lower),"-",
                                       sprintf(fmt,.data$upper),", ",
@@ -117,8 +117,8 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
                } else if(fit$dist=="exponential"){
                     tempdf %>% mutate(
                          HR=exp(-.data$estimate),
-                         lower=exp(-.data$`2.5 %`),
-                         upper=exp(-.data$`97.5 %`),
+                         lower=exp(-.data$conf.low),
+                         upper=exp(-.data$conf.high),
                          stats=paste0(sprintf(fmt,.data$HR)," (",
                                       sprintf(fmt,.data$lower),"-",
                                       sprintf(fmt,.data$upper),", ",
@@ -127,8 +127,8 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
                } else if(fit$dist=="loglogistic"){
                     tempdf %>% mutate(
                          OR=exp(-.data$estimate/fit$scale),
-                         lower=exp(-.data$`2.5 %`/fit$scale),
-                         upper=exp(-.data$`97.5 %`/fit$scale),
+                         lower=exp(-.data$conf.low/fit$scale),
+                         upper=exp(-.data$conf.high/fit$scale),
                          stats=paste0(sprintf(fmt,.data$OR)," (",
                                       sprintf(fmt,.data$lower),"-",
                                       sprintf(fmt,.data$upper),", ",
@@ -141,11 +141,11 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
           mice(mydata,m=m,seed=seed,printFlag=FALSE,...) %>%
                with(coxph(as.formula(formstring))) %>%
                pool() %>%
-               summary(conf.int=TRUE) %>%
+               summary(conf.int=TRUE) %>% unifyConfNames() %>%
                mutate(
                     HR=exp(.data$estimate),
-                    lower=exp(.data$`2.5 %`),
-                    upper=exp(.data$`97.5 %`),
+                    lower=exp(.data$conf.low),
+                    upper=exp(.data$conf.high),
                     stats=paste0(sprintf(fmt,.data$HR)," (",
                                  sprintf(fmt,.data$lower),"-",
                                  sprintf(fmt,.data$upper),", ",
@@ -155,11 +155,11 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
           mice(mydata,m=m,seed=seed,printFlag=FALSE,...) %>%
                with(glm(as.formula(formstring),family=fit$family$family)) %>%
                pool() %>%
-               summary(conf.int=TRUE) %>%
+               summary(conf.int=TRUE) %>% unifyConfNames() %>%
                mutate(
                     OR=exp(.data$estimate),
-                    lower=exp(.data$`2.5 %`),
-                    upper=exp(.data$`97.5 %`),
+                    lower=exp(.data$conf.low),
+                    upper=exp(.data$conf.high),
                     stats=paste0(sprintf(fmt,.data$OR)," (",
                                  sprintf(fmt,.data$lower),"-",
                                  sprintf(fmt,.data$upper),", ",
@@ -168,10 +168,10 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
      } else{
           mice(mydata,m=m,seed=seed,printFlag=FALSE) %>%
                with(lm(as.formula(formstring))) %>%
-               pool() %>% summary(conf.int=TRUE) %>%
+               pool() %>% summary(conf.int=TRUE) %>% unifyConfNames() %>%
                mutate(
-                    lower=.data$`2.5 %`,
-                    upper=.data$`97.5 %`,
+                    lower=.data$conf.low,
+                    upper=.data$conf.high,
                     stats=paste0(sprintf(fmt,.data$estimate)," (",
                                  sprintf(fmt,.data$lower)," to ",
                                  sprintf(fmt,.data$upper),", ",
@@ -181,5 +181,19 @@ imputedReg=function(fit,data=NULL,m=20,seed=1234,digits=2,mode=1,...){
      }
      df<-df %>%rename(id=.data$term)
      class(df)=c("imputedReg","data.frame")
+     df
+}
+
+
+#' Unify names of confidence interval columns in summary of pooled models
+#'
+#' mice >= 3.20.0 names the confidence interval columns "conf.low" and "conf.high",
+#' whereas older versions name them "2.5 %" and "97.5 %".
+#' @param df A data.frame, result of summary() of a mipo object with conf.int=TRUE
+#' @return A data.frame with columns "conf.low" and "conf.high"
+#' @noRd
+unifyConfNames=function(df){
+     if(!("conf.low" %in% names(df))) df$conf.low=df[["2.5 %"]]
+     if(!("conf.high" %in% names(df))) df$conf.high=df[["97.5 %"]]
      df
 }
