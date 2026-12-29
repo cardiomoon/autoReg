@@ -1,9 +1,10 @@
 This is an updated submission of the package 'autoReg'.
 
-This update using plotmath to plot Greek letter '≤' in plots. 
+I have fixed all the problems shown on
+<https://cran.r-project.org/web/checks/check_results_autoReg.html>
 
 ## Test environments
-* local OS X install, R 4.6.0
+* local OS X install, R 4.6.1
 * win-builder (devel and release)
 * rhub
 
