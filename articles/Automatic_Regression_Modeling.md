@@ -269,12 +269,12 @@ df=addFitSummary(df,fit2,statsname="Coefficient (imputed)")
 df %>% myft()
 ```
 
-| name | levels | unit | value | Coefficient (original data) | Coefficient (missed data) | lower |
+| name | levels | unit | value | Coefficient (original data) | Coefficient (missed data) | Coefficient (imputed) |
 |----|----|----|----|----|----|----|
-| Sepal.Width | \[2,4.4\] | Mean ± SD | 3.1 ± 0.4 | 0.80 (0.59 to 1.01, p\<.001) | 0.77 (0.52 to 1.03, p\<.001) | 0.474810957251654 |
+| Sepal.Width | \[2,4.4\] | Mean ± SD | 3.1 ± 0.4 | 0.80 (0.59 to 1.01, p\<.001) | 0.77 (0.52 to 1.03, p\<.001) | 0.69 (0.44 to 0.94, p\<.001) |
 | Species | setosa (N=50) | Mean ± SD | 5.0 ± 0.4 |  |  |  |
-|  | versicolor (N=50) | Mean ± SD | 5.9 ± 0.5 | 1.46 (1.24 to 1.68, p\<.001) | 1.39 (1.11 to 1.68, p\<.001) | 1.14942026964558 |
-|  | virginica (N=50) | Mean ± SD | 6.6 ± 0.6 | 1.95 (1.75 to 2.14, p\<.001) | 1.84 (1.59 to 2.09, p\<.001) | 1.69696295668018 |
+|  | versicolor (N=50) | Mean ± SD | 5.9 ± 0.5 | 1.46 (1.24 to 1.68, p\<.001) | 1.39 (1.11 to 1.68, p\<.001) | 1.38 (1.13 to 1.63, p\<.001) |
+|  | virginica (N=50) | Mean ± SD | 6.6 ± 0.6 | 1.95 (1.75 to 2.14, p\<.001) | 1.84 (1.59 to 2.09, p\<.001) | 1.91 (1.68 to 2.13, p\<.001) |
 
 You can make a plot summarizing models with modelPlot() function.
 
