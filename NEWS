@@ -1,8 +1,14 @@
+# autoReg 0.3.6
+================
+(2026-12-29)
+
+* compatible with mice 3.20.0
+
 # autoReg 0.3.5
 ===============
 (2026-Jun-20)
 
-* compatible with flextbale 0.9.12
+* compatible with flextable 0.9.12
 
 
 # autoReg 0.3.4
