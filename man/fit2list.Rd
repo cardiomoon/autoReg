@@ -4,10 +4,12 @@
 \alias{fit2list}
 \title{Make a list of univariable model with multivariable regression model}
 \usage{
-fit2list(fit)
+fit2list(fit, ...)
 }
 \arguments{
 \item{fit}{An object of class "lm" or "glm"}
+
+\item{...}{Further arguments to be passed to \code{\link[stats]{lm}} or \code{\link[stats]{glm}}}
 }
 \value{
 An object of class "fitlist" which is a list of objects of class "lm" or "glm"

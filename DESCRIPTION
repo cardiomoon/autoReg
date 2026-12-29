@@ -45,7 +45,8 @@ Suggests:
     survminer,
     asaur,
     cmprsk,
-    PairedData
+    PairedData,
+    testthat
 VignetteBuilder: knitr
 Depends: 
     R (>= 2.10) 
